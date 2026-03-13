@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ng Reels Aps By Naveen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+    body { font-family: 'Roboto', sans-serif; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #ddd; }
+    .reel-card { scroll-snap-align: start; }
+    .post-like { transition: all 0.2s; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+
+  <!-- LOGIN PAGE -->
+  <div id="login-page" class="page active min-h-screen flex items-center justify-center bg-[#1877f2]">
+    <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md mx-4">
+      <div class="text-center mb-8">
+        <div class="text-5xl font-bold text-[#1877f2] mb-2">Ng Reels</div>
+        <p class="text-gray-600">Apne doston se judiye</p>
+      </div>
+      <input id="username" type="text" placeholder="Mobile number or email" 
+             class="w-full p-4 border border-gray-300 rounded-xl mb-4 focus:outline-none focus:border-[#1877f2]">
+      <input id="password" type="password" placeholder="Password" 
+             class="w-full p-4 border border-gray-300 rounded-xl mb-6 focus:outline-none focus:border-[#1877f2]">
+      <button onclick="login()" 
+              class="w-full bg-[#1877f2] text-white py-4 rounded-xl font-semibold text-lg">Log In</button>
+      <p class="text-center text-blue-600 mt-6 cursor-pointer" onclick="forgotPass()">Forgot password?</p>
+      <div class="my-6 border-t border-gray-300"></div>
+      <button onclick="createAccount()" 
+              class="w-full border-2 border-[#1877f2] text-[#1877f2] py-4 rounded-xl font-semibold">Create New Account</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app" class="hidden min-h-screen pb-20">
+
+    <!-- TOP HEADER -->
+    <header class="bg-[#1877f2] text-white fixed top-0 left-0 right-0 z-50 shadow-md">
+      <div class="max-w-2xl mx-auto flex items-center justify-between px-4 py-3">
+        <div class="text-3xl font-bold">Ng Reels</div>
+        <div class="flex items-center gap-3">
+          <input id="global-search" onkeyup="if(event.key==='Enter') showPage('search')" 
+                 placeholder="Search" class="bg-white/20 text-white placeholder:text-white/70 rounded-full px-5 py-2 text-sm w-48 focus:outline-none">
+          <div onclick="showPage('profile')" class="w-9 h-9 bg-white rounded-full overflow-hidden cursor-pointer">
+            <img src="https://picsum.photos/id/64/64/64" class="w-full h-full object-cover">
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTENT AREA -->
+    <div class="pt-16 pb-24 max-w-2xl mx-auto">
+
+      <!-- HOME PAGE -->
+      <div id="home-page" class="page active p-4">
+        <div class="bg-white rounded-2xl p-4 mb-6 shadow">
+          <div class="flex gap-3">
+            <img src="https://picsum.photos/id/64/48/48" class="w-12 h-12 rounded-full">
+            <input onclick="showUploadModal()" placeholder="Kya soch rahe ho?" 
+                   class="flex-1 bg-gray-100 rounded-full px-5 text-lg cursor-pointer">
+          </div>
+          <div class="flex justify-around mt-4 border-t pt-4 text-gray-600">
+            <div onclick="showUploadModal()" class="flex items-center gap-2 cursor-pointer"><span class="text-red-500">📷</span> Photo</div>
+            <div onclick="showUploadModal()" class="flex items-center gap-2 cursor-pointer"><span class="text-green-500">🎥</span> Reel</div>
+          </div>
+        </div>
+
+        <div id="feed-container"></div>
+      </div>
+
+      <!-- SEARCH PAGE -->
+      <div id="search-page" class="page p-4">
+        <div class="bg-white rounded-2xl p-6">
+          <h2 class="font-bold text-xl mb-4">Search Friends</h2>
+          <input id="search-input" onkeyup="filterUsers()" placeholder="Search name or username" 
+                 class="w-full p-4 bg-gray-100 rounded-xl mb-6">
+          <div id="search-results" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- REELS PAGE -->
+      <div id="reels-page" class="page bg-black min-h-screen text-white overflow-y-auto snap-y snap-mandatory" style="height: calc(100vh - 64px);">
+        <div id="reels-container" class="snap-y snap-mandatory h-full overflow-y-scroll"></div>
+      </div>
+
+      <!-- PROFILE / ACCOUNT PAGE -->
+      <div id="profile-page" class="page p-4">
+        <div class="bg-white rounded-3xl overflow-hidden">
+          <div class="h-48 bg-gradient-to-r from-blue-500 to-[#1877f2] relative">
+            <div class="absolute -bottom-12 left-6 w-28 h-28 border-4 border-white rounded-full overflow-hidden">
+              <img src="https://picsum.photos/id/64/128/128" class="w-full h-full object-cover">
+            </div>
+          </div>
+          <div class="pt-16 px-6 pb-6">
+            <div class="font-bold text-2xl">Rahul Sharma</div>
+            <div class="text-gray-500">@rahul_sharma • Pune</div>
+            
+            <div class="flex gap-8 mt-8">
+              <div onclick="alert('Followers list would open')" class="text-center cursor-pointer">
+                <div id="followers-count" class="font-bold text-3xl">1,248</div>
+                <div class="text-sm text-gray-500">Followers</div>
+              </div>
+              <div class="text-center cursor-pointer">
+                <div class="font-bold text-3xl">342</div>
+                <div class="text-sm text-gray-500">Following</div>
+              </div>
+            </div>
+
+            <div class="mt-8 border-t pt-6">
+              <h3 class="font-semibold mb-3">Your Posts</h3>
+              <div id="profile-posts" class="grid grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-8 grid grid-cols-2 gap-4">
+          <button onclick="showPage('settings')" 
+                  class="bg-white shadow p-4 rounded-2xl text-left font-medium">⚙️ Settings</button>
+          <button onclick="showAdminPage()" 
+                  class="bg-white shadow p-4 rounded-2xl text-left font-medium">👑 Admin Panel</button>
+        </div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div id="settings-page" class="page p-4">
+        <div class="bg-white rounded-3xl p-6">
+          <h2 class="font-bold text-xl mb-6">Settings</h2>
+          <div onclick="toggleDarkMode()" class="flex justify-between items-center py-4 border-b cursor-pointer">
+            <span>🌙 Dark Mode</span>
+            <span id="dark-mode-status" class="text-green-500">OFF</span>
+          </div>
+          <div class="flex justify-between items-center py-4 border-b cursor-pointer">
+            <span>🔒 Privacy</span>
+            <span class="text-gray-400">→</span>
+          </div>
+          <div onclick="logout()" class="flex justify-between items-center py-4 text-red-500 cursor-pointer">
+            <span>Logout</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN PAGE -->
+      <div id="admin-page" class="page p-4 bg-gray-900 text-white min-h-screen">
+        <div class="max-w-2xl mx-auto bg-gray-800 rounded-3xl p-6">
+          <h2 class="text-2xl font-bold mb-6 text-center">🔧 Admin Dashboard</h2>
+          <div class="grid grid-cols-2 gap-6">
+            <div class="bg-gray-700 p-6 rounded-2xl text-center">
+              <div class="text-4xl font-bold" id="admin-total-users">1,284</div>
+              <div class="text-sm text-gray-400">Total Users</div>
+            </div>
+            <div class="bg-gray-700 p-6 rounded-2xl text-center">
+              <div class="text-4xl font-bold" id="admin-total-likes">45,872</div>
+              <div class="text-sm text-gray-400">Total Likes</div>
+            </div>
+          </div>
+          <div class="mt-8">
+            <h3 class="font-medium mb-4">Recent Posts (Admin can delete)</h3>
+            <div id="admin-posts-list" class="space-y-4"></div>
+          </div>
+          <button onclick="showPage('profile')" 
+                  class="mt-8 w-full bg-red-600 py-4 rounded-2xl text-white font-semibold">Back to Profile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav flex text-3xl text-gray-600 py-2">
+      <div onclick="showPage('home')" class="flex-1 text-center active-nav">🏠</div>
+      <div onclick="showPage('search')" class="flex-1 text-center">🔍</div>
+      <div onclick="showPage('reels')" class="flex-1 text-center">🎥</div>
+      <div onclick="showUploadModal()" class="flex-1 text-center text-red-500">➕</div>
+      <div onclick="showPage('profile')" class="flex-1 text-center">👤</div>
+    </div>
+  </div>
+
+  <!-- UPLOAD MODAL -->
+  <div id="upload-modal" class="hidden fixed inset-0 bg-black/70 flex items-end z-[9999]">
+    <div class="bg-white w-full rounded-t-3xl p-6 max-h-[80vh] overflow-auto">
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold">Create Post / Reel</h2>
+        <button onclick="hideUploadModal()" class="text-3xl">✕</button>
+      </div>
+      <textarea id="upload-text" placeholder="Kya share karna hai?" 
+                class="w-full h-32 p-4 border rounded-2xl resize-none"></textarea>
+      <div class="my-6 text-center text-gray-400">📸 Photo / Reel (demo - image added)</div>
+      <button onclick="uploadPost()" 
+              class="w-full bg-[#1877f2] text-white py-4 rounded-2xl font-semibold">Post Now</button>
+    </div>
+  </div>
+
+  <script>
+    // Tailwind script already loaded via CDN
+    function initTailwind() {
+      // Nothing needed - CDN handles it
+    }
+
+    // Data
+    let posts = JSON.parse(localStorage.getItem('fb_posts')) || [
+      { id: 1, user: "Amit Patel", text: "Pune weather is amazing today! ☀️", likes: 142, image: "https://picsum.photos/id/1015/600/400" },
+      { id: 2, user: "Priya Sharma", text: "New iPhone just launched! 🔥", likes: 89, image: "https://picsum.photos/id/201/600/400" },
+      { id: 3, user: "Rahul Sharma", text: "Anyone for chai at MG Road? ☕", likes: 234, image: "https://picsum.photos/id/301/600/400" }
+    ];
+
+    let reelsData = [
+      { id: 1, user: "Sneha", caption: "Weekend vibes 🌊", likes: 567 },
+      { id: 2, user: "Vikram", caption: "Street food challenge 🍜", likes: 1234 },
+      { id: 3, user: "Neha", caption: "Diwali lights ✨", likes: 892 }
+    ];
+
+    let followers = parseInt(localStorage.getItem('fb_followers')) || 1248;
+    let currentUser = "Rahul Sharma";
+
+    // Render Feed
+    function renderFeed() {
+      const container = document.getElementById('feed-container');
+      container.innerHTML = '';
+      posts.forEach(post => {
+        const div = document.createElement('div');
+        div.className = 'bg-white rounded-3xl overflow-hidden mb-6 shadow';
+        div.innerHTML = `
+          <div class="flex items-center gap-3 p-4">
+            <div class="w-10 h-10 bg-gray-300 rounded-full"></div>
+            <div>
+              <div class="font-semibold">${post.user}</div>
+              <div class="text-xs text-gray-500">Just now • Pune</div>
+            </div>
+          </div>
+          <div class="px-4 pb-4">${post.text}</div>
+          <img src="${post.image}" class="w-full">
+          <div class="p-4 flex justify-between text-gray-600 border-t">
+            <div onclick="likePost(${post.id}, this)" class="flex items-center gap-1 cursor-pointer post-like">
+              ❤️ <span class="like-count">${post.likes}</span>
+            </div>
+            <div>💬 Comment</div>
+            <div>↗ Share</div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // Like Post (real increment + save)
+    function likePost(id, el) {
+      const post = posts.find(p => p.id === id);
+      if (post) {
+        post.likes++;
+        localStorage.setItem('fb_posts', JSON.stringify(posts));
+        el.querySelector('.like-count').textContent = post.likes;
+        el.classList.add('text-red-500', 'scale-125');
+        setTimeout(() => el.classList.remove('scale-125'), 300);
+      }
+    }
+
+    // Render Reels
+    function renderReels() {
+      const container = document.getElementById('reels-container');
+      container.innerHTML = '';
+      reelsData.forEach(reel => {
+        const div = document.createElement('div');
+        div.className = 'reel-card h-screen flex flex-col justify-end bg-gradient-to-b from-transparent via-black/30 to-black snap-center relative';
+        div.innerHTML = `
+          <div class="absolute inset-0 bg-[url('https://picsum.photos/id/${reel.id+400}/800/1400')] bg-cover"></div>
+          <div class="relative p-6 text-white">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 bg-white rounded-full overflow-hidden">
+                <img src="https://picsum.photos/id/${reel.id+50}/64/64" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <div class="font-semibold">${reel.user}</div>
+                <div class="text-sm">${reel.caption}</div>
+              </div>
+            </div>
+            <div onclick="likeReel(${reel.id}, this)" class="absolute bottom-32 right-6 text-4xl cursor-pointer">❤️<br>
+              <span class="text-xl like-count-reel">${reel.likes}</span>
+            </div>
+            <div class="text-6xl text-center mt-12">▶️</div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function likeReel(id, el) {
+      const reel = reelsData.find(r => r.id === id);
+      if (reel) {
+        reel.likes++;
+        el.querySelector('.like-count-reel').textContent = reel.likes;
+      }
+    }
+
+    // Upload Post (real add to feed)
+    function uploadPost() {
+      const text = document.getElementById('upload-text').value.trim();
+      if (!text) return alert("Kuch likho pehle!");
+
+      const newPost = {
+        id: Date.now(),
+        user: currentUser,
+        text: text,
+        likes: 0,
+        image: `https://picsum.photos/id/${Math.floor(Math.random()*1000)}/600/400`
+      };
+      posts.unshift(newPost);
+      localStorage.setItem('fb_posts', JSON.stringify(posts));
+      hideUploadModal();
+      showPage('home');
+      renderFeed();
+      alert("Post uploaded! ✅");
+    }
+
+    // Search
+    function filterUsers() {
+      const query = document.getElementById('search-input').value.toLowerCase();
+      const container = document.getElementById('search-results');
+      container.innerHTML = `
+        <div onclick="followUser(this)" class="flex justify-between bg-gray-50 p-4 rounded-2xl cursor-pointer">
+          <div class="flex gap-4">
+            <img src="https://picsum.photos/id/201/48/48" class="w-12 h-12 rounded-full">
+            <div>
+              <div class="font-semibold">Amit Patel</div>
+              <div class="text-sm text-gray-500">Pune • 2 mutual friends</div>
+            </div>
+          </div>
+          <button class="bg-[#1877f2] text-white px-6 rounded-xl text-sm">Follow</button>
+        </div>
+        <div onclick="followUser(this)" class="flex justify-between bg-gray-50 p-4 rounded-2xl cursor-pointer mt-3">
+          <div class="flex gap-4">
+            <img src="https://picsum.photos/id/301/48/48" class="w-12 h-12 rounded-full">
+            <div>
+              <div class="font-semibold">Priya Sharma</div>
+              <div class="text-sm text-gray-500">Mumbai</div>
+            </div>
+          </div>
+          <button class="bg-[#1877f2] text-white px-6 rounded-xl text-sm">Follow</button>
+        </div>
+      `;
+    }
+
+    function followUser(el) {
+      followers++;
+      document.getElementById('followers-count').textContent = followers;
+      localStorage.setItem('fb_followers', followers);
+      el.querySelector('button').textContent = 'Following ✓';
+      el.querySelector('button').classList.add('bg-green-500');
+      alert("Followed! Followers badh gaye 🔥");
+    }
+
+    // Render Profile Posts (mini)
+    function renderProfilePosts() {
+      const container = document.getElementById('profile-posts');
+      container.innerHTML = posts.slice(0,3).map(p => `
+        <div class="aspect-square bg-cover rounded-2xl" style="background-image:url('${p.image}')"></div>
+      `).join('');
+    }
+
+    // Admin Page
+    function showAdminPage() {
+      document.getElementById('admin-posts-list').innerHTML = posts.map(p => `
+        <div class="bg-gray-700 p-4 rounded-2xl flex justify-between">
+          <div>${p.user}: ${p.text.substring(0,30)}...</div>
+          <button onclick="this.parentElement.remove();alert('Post deleted (demo)')" class="text-red-400">Delete</button>
+        </div>
+      `).join('');
+      showPage('admin');
+    }
+
+    // Page Switcher
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(page + '-page');
+      if (target) target.classList.add('active');
+
+      // Update bottom nav highlight
+      document.querySelectorAll('.bottom-nav > div').forEach(div => {
+        div.classList.toggle('text-[#1877f2]', div.getAttribute('onclick').includes(`'${page}'`));
+      });
+
+      if (page === 'home') renderFeed();
+      if (page === 'reels') renderReels();
+      if (page === 'profile') renderProfilePosts();
+    }
+
+    // Login
+    function login() {
+      const user = document.getElementById('username').value;
+      if (user) {
+        currentUser = user.split('@')[0] || "Rahul Sharma";
+        document.getElementById('login-page').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        showPage('home');
+      } else {
+        alert("Enter username/password (demo - koi bhi daal do)");
+      }
+    }
+
+    function createAccount() {
+      alert("Signup page (demo) - Welcome! Login karo");
+      login();
+    }
+
+    function forgotPass() {
+      alert("Password reset link bhej diya (demo) 😄");
+    }
+
+    // Upload Modal
+    function showUploadModal() {
+      document.getElementById('upload-modal').classList.remove('hidden');
+    }
+    function hideUploadModal() {
+      document.getElementById('upload-modal').classList.add('hidden');
+    }
+
+    // Dark Mode
+    function toggleDarkMode() {
+      document.documentElement.classList.toggle('dark');
+      const status = document.getElementById('dark-mode-status');
+      status.textContent = document.documentElement.classList.contains('dark') ? 'ON' : 'OFF';
+    }
+
+    // Logout
+    function logout() {
+      if (confirm("Logout karna hai?")) {
+        document.getElementById('main-app').classList.add('hidden');
+        document.getElementById('login-page').classList.remove('hidden');
+      }
+    }
+
+    // Initial Load
+    window.onload = function() {
+      initTailwind();
+      renderFeed();
+      renderReels();
+      renderProfilePosts();
+      document.getElementById('followers-count').textContent = followers;
+      
+      // Make bottom nav first item active
+      document.querySelector('.bottom-nav > div').classList.add('text-[#1877f2]');
+      
+      // Demo: first time show login
+      // Remove comment below if you want direct home for testing
+      // document.getElementById('login-page').classList.add('hidden');
+      // document.getElementById('main-app').classList.remove('hidden');
+      // showPage('home');
+    };
+  </script>
+</body>
+</html>
